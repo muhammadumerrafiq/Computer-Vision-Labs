@@ -6,7 +6,7 @@
 [![OpenCV](https://img.shields.io/badge/OpenCV-Computer%20Vision-5C3EE8.svg)](https://opencv.org/)
 [![Jupyter](https://img.shields.io/badge/Jupyter-Notebooks-F37626.svg)](https://jupyter.org/)
 
-A comprehensive collection of practical laboratory experiments, benchmarks, and assignments for **Introduction to Computer Vision (7th Semester)**. This repository explores classical image processing pipelines, spatial filtering, edge detection, mathematical morphology, deep Convolutional Neural Networks (CNNs) benchmarked on dermoscopic medical imaging datasets (ISIC and HAM10000), feature-descriptor-based industrial defect detection pipelines (HOG + Kernel SVM) with real-time web deployment, scale-invariant feature transform (SIFT) landmark recognition with RANSAC homography localization and open-set rejection, evolutionary feature selection using Genetic Algorithms (GA-HOG) for medical image classification (PneumoniaMNIST), a comparative study of classical gradient and keypoint feature representations (HOG vs. Dense SIFT with Linear SVM) alongside perturbation robustness stress testing on microscopic blood-cell images (BloodMNIST) for the Midterm Lab Examination, a region-aware bone fracture detection and localization framework using deep YOLO object detection on the FracAtlas musculoskeletal radiograph benchmark (CV Lab 09: FractureVision), and an empirical benchmarking study of six fundamental machine learning regression algorithms across linear, ensemble, nearest-neighbor, and deep neural paradigms (Lab Assignment 02 / Lab 10).
+A comprehensive collection of practical laboratory experiments, benchmarks, and assignments for **Introduction to Computer Vision (7th Semester)**. This repository explores classical image processing pipelines, spatial filtering, edge detection, mathematical morphology, deep Convolutional Neural Networks (CNNs) benchmarked on dermoscopic medical imaging datasets (ISIC and HAM10000), feature-descriptor-based industrial defect detection pipelines (HOG + Kernel SVM) with real-time web deployment, scale-invariant feature transform (SIFT) landmark recognition with RANSAC homography localization and open-set rejection, evolutionary feature selection using Genetic Algorithms (GA-HOG) for medical image classification (PneumoniaMNIST), a comparative study of classical gradient and keypoint feature representations (HOG vs. Dense SIFT with Linear SVM) alongside perturbation robustness stress testing on microscopic blood-cell images (BloodMNIST) for the Midterm Lab Examination, a region-aware bone fracture detection and localization framework using deep YOLO object detection on the FracAtlas musculoskeletal radiograph benchmark (CV Lab 09: FractureVision), an empirical benchmarking study of six fundamental machine learning regression algorithms across linear, ensemble, nearest-neighbor, and deep neural paradigms (Lab Assignment 02 / Lab 10), and an in-depth investigation of Convolutional Neural Network (CNN) layer mechanics, feature-map activation dynamics, manual vs. framework parameter audits, receptive field scaling, and gradient symmetry breaking (CV Lab 12).
 
 ---
 
@@ -24,6 +24,7 @@ A comprehensive collection of practical laboratory experiments, benchmarks, and 
   - [CV Lab Mid: HOG vs. SIFT on Blood-Cell Images (BloodMNIST)](#cv-lab-mid-hog-vs-sift-on-blood-cell-images-bloodmnist)
   - [CV Lab 09: FractureVision - Region-Aware Bone Fracture Detection using YOLO](#cv-lab-09-fracturevision---region-aware-bone-fracture-detection-using-yolo)
   - [Lab Assignment 02 (Lab 10): Comparative Implementation of ML Regression Algorithms](#lab-assignment-02-lab-10-comparative-implementation-of-ml-regression-algorithms)
+  - [CV Lab 12: CNN Visualization, Parameter Audit & Layer Mechanics](#cv-lab-12-cnn-visualization-parameter-audit--layer-mechanics)
 - [Key Empirical Results](#-key-empirical-results)
   - [Filter Benchmark Summary (Lab 02)](#filter-benchmark-summary-lab-02--test-set)
   - [Classifier Benchmark Summary (Lab 05)](#classifier-benchmark-summary-lab-05--industrial-defect-detection)
@@ -31,6 +32,7 @@ A comprehensive collection of practical laboratory experiments, benchmarks, and 
   - [GA-HOG Feature Selection Benchmark (Lab 07)](#ga-hog-feature-selection-benchmark-lab-07--pneumoniamnist)
   - [HOG vs. SIFT Robustness Benchmark (CV Lab Mid)](#hog-vs-sift-robustness-benchmark-cv-lab-mid--bloodmnist)
   - [Regression Benchmark Summary (Lab Assignment 02 / Lab 10)](#regression-benchmark-summary-lab-assignment-02--lab-10)
+  - [CNN Filter & Parameter Audit Summary (CV Lab 12)](#cnn-filter--parameter-audit-summary-cv-lab-12)
 - [Tech Stack & Dependencies](#-tech-stack--dependencies)
 - [Getting Started](#-getting-started)
 - [Author & Academic Info](#-author--academic-info)
@@ -101,6 +103,10 @@ Computer-Vision-Labs/
 │   ├── Regression Algorithms Comparison.ipynb        # Complete implementation, EDA, GPU training, and comparisons
 │   ├── Lab_Assignment_02_Report.docx                 # Formal academic lab report documentation
 │   └── Lab_Assignment_02_Report.md                   # Full report with theoretical derivations, manual hand traces & benchmarks
+│
+├── CV Lab 12/
+│   ├── CNN_Visualization_Lab.ipynb                   # End-to-end PyTorch filter pipelines, feature-map grids, parameter audits & symmetry tests
+│   └── CNN_Lab_Results.md                            # Quantitative metric tables, mathematical derivations, viva evidence & layer comparisons
 │
 ├── LICENSE                             # MIT License
 └── README.md                           # Repository documentation
@@ -255,6 +261,27 @@ Computer-Vision-Labs/
 
 ---
 
+### CV Lab 12: CNN Visualization, Parameter Audit & Layer Mechanics
+- **Objective:** Dissect the internal operational mechanics of Convolutional Neural Networks by visualizing spatial filter transformations across a $5\times4$ feature-map grid, rigorously auditing layer parameters by hand against PyTorch framework counts, evaluating receptive field scaling efficiency, and investigating layer commutativity and gradient symmetry breaking.
+- **Part I: Spatial Filtering & Activation Pipeline:**
+  - **Filter Suite ($3\times3$ Kernels):** Horizontal Edge (Sobel), Vertical Edge (Sobel), Sharpening, Gaussian Blur, and Emboss kernels applied to a synthetic $256\times256$ building facade.
+  - **Feature Map Dynamics:** Analyzed tensor transformations across 4 stages: Raw Convolution ($5\times256\times256$) $\to$ ReLU Activation ($5\times256\times256$) $\to$ Max Pooling ($5\times128\times128$, $2\times2$, stride 2) vs. Average Pooling ($5\times128\times128$, $2\times2$, stride 2).
+  - **Empirical Behavior:** Edge filters generated over 50% negative values ($50.2\%$ horizontal, $54.9\%$ vertical) entirely zeroed out by ReLU. Max pooling preserved sharp structural peaks (retaining 100% of maximum filter responses), while average pooling suppressed peak intensity by approximately $50\%$ on sparse edge maps.
+  - **Non-Linearity & Background Inversion:** Contrasted ReLU, Leaky ReLU ($\alpha=0.1$), and Sigmoid behaviors. Demonstrated on dark ink text on white backgrounds that standard max pooling erodes thin dark features ($1,822 \to 285$ surviving ink pixels) because ink is represented by minimum pixel intensities, whereas average pooling preserves significantly more signal (542 pixels).
+- **Part II: Mathematical Parameter Audit & Framework Verification:**
+  - Designed standard CNN architectures ($32\times32\times3 \to \text{Conv1}(5) \to \text{ReLU} \to \text{Pool} \to \text{Conv2}(10) \to \text{ReLU} \to \text{Pool} \to \text{GAP} \to \text{Dense}(10)$).
+  - **Model A ($3\times3$ Kernels, Max Pooling):** Derived closed-form parameter formula:
+    $$\text{Conv1} = (3 \times 3 \times 3 + 1) \times 5 = 140, \quad \text{Conv2} = (3 \times 3 \times 5 + 1) \times 10 = 460, \quad \text{Dense} = (10 + 1) \times 10 = 110 \implies \mathbf{710\text{ params}}$$
+  - **Model B ($5\times5$ Kernels, Avg Pooling):**
+    $$\text{Conv1} = (5 \times 5 \times 3 + 1) \times 5 = 380, \quad \text{Conv2} = (5 \times 5 \times 5 + 1) \times 10 = 1,260, \quad \text{Dense} = 110 \implies \mathbf{1,750\text{ params}}$$
+  - Validated via automated assertions matching PyTorch framework model definitions and `torchinfo` summaries.
+- **Part III: Layer Mechanics, Receptive Fields & Symmetry Breaking:**
+  - **Receptive Field Efficiency:** Proved that two cascaded $3\times3$ convolutions achieve the exact same $5\times5$ spatial receptive field as a single $5\times5$ convolution while reducing parameters by **$27.0\%\text{ to }27.9\%$** and adding intermediate non-linear representations.
+  - **Layer Commutativity:** Proved and empirically verified across GPU tensors that $\text{ReLU}(\text{MaxPool}(X)) \equiv \text{MaxPool}(\text{ReLU}(X))$ (reducing ReLU FLOPs by **$4\times$** when pooling is computed first). Demonstrated that Average Pooling does **not** commute with ReLU.
+  - **Filter Collapse & Symmetry Breaking:** Demonstrated that identical filter weight initialization causes identical gradient updates, collapsing all filters into redundancy (mean pairwise cosine similarity of **$1.000$**, loss plateaus at $0.693$), whereas Kaiming/He random initialization breaks symmetry, fostering diverse, decorrelated feature representations (cosine similarity **$-0.152$**, loss drops to $0.651$).
+
+---
+
 ## 📊 Key Empirical Results
 
 ### Filter Benchmark Summary (Lab 02 — Test Set)
@@ -317,6 +344,32 @@ Computer-Vision-Labs/
 | **5** | **XGBoost** | $n=100$, max depth $=2$, $\eta=0.05$ (GPU) | 7,976.01 | 94,891,072 | 9,741.20 | 0.8142 | 6,490.49 | 0.8910 |
 | **6** | **Decision Tree** | CART, max depth $=$ None, min leaf $=1$ | 8,640.17 | 101,047,710 | 10,052.25 | 0.8022 | 6,822.62 | 0.8779 |
 
+### CNN Filter & Parameter Audit Summary (CV Lab 12)
+
+#### 1. Filter Response & Pooling Dynamics Statistics
+
+| Filter Kernel (3×3) | min(A) | max(A) | % Pixels < 0 (Raw Conv A) | % Zeros after ReLU (B) | Mean MaxPool (C) | Mean AvgPool (D) | Peak MaxPool (C) | Peak AvgPool (D) | Peak Retention (Avg/Max) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Horizontal Edge (Sobel)** | -3.706 | 3.688 | 50.25% | 50.25% | 0.187 | 0.090 | 3.688 | 1.843 | 0.500 |
+| **Vertical Edge (Sobel)** | -3.000 | 3.739 | 54.89% | 54.89% | 0.186 | 0.089 | 3.739 | 1.883 | 0.504 |
+| **Sharpen** | -1.117 | 2.776 | 6.70% | 6.70% | 0.641 | 0.539 | 2.776 | 1.848 | 0.666 |
+| **Gaussian Blur** | 0.103 | 0.930 | 0.00% | 0.00% | 0.528 | 0.507 | 0.930 | 0.929 | 0.999 |
+| **Emboss** | -2.298 | 4.607 | 7.81% | 7.81% | 0.769 | 0.571 | 4.607 | 3.210 | 0.697 |
+
+#### 2. Architecture Parameter Audit & Receptive Field Scaling
+
+| Model Configuration | Convolution Stages | Kernel Size | Pooling Scheme | Theoretical Parameters | PyTorch Framework Count | Status |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **Model A (Standard)** | Conv1: 5, Conv2: 10 | $3 \times 3$ | Max Pooling ($2\times2$, s2) | **710** | **710** | **Exact Match (Verified)** |
+| **Model B (Large Kernel)** | Conv1: 5, Conv2: 10 | $5 \times 5$ | Avg Pooling ($2\times2$, s2) | **1,750** | **1,750** | **Exact Match (Verified)** |
+
+#### 3. Symmetry Breaking & Filter Collapse Evaluation
+
+| Filter Weight Initialization | Final Binary Cross-Entropy Loss | Mean Pairwise Filter Cosine Similarity | Filter Representation Diversity |
+| :--- | :---: | :---: | :--- |
+| **Identical Initialization** | 0.693 | **1.000** | **Collapsed (Symmetry Trapped)** |
+| **Kaiming / He Random Initialization** | **0.651** | **-0.152** | **Diverse & Disentangled** |
+
 ---
 
 ## 🛠️ Tech Stack & Dependencies
@@ -369,7 +422,7 @@ pip install torch torchvision opencv-python numpy pandas matplotlib seaborn scik
 ```bash
 jupyter notebook
 ```
-Navigate to any lab folder (`CV Lab 01`, `CV Lab 02`, `CV Lab 03`, `Lab Assignment 01_CV Lab 04`, `CV Lab 05`, `CV Lab 06`, `CV Lab 07`, `CV Lab Mid`, `CV Lab 09`, or `Lab Assignment 02_CV Lab 10`) and explore the respective code, notebooks, or documentation.
+Navigate to any lab folder (`CV Lab 01`, `CV Lab 02`, `CV Lab 03`, `Lab Assignment 01_CV Lab 04`, `CV Lab 05`, `CV Lab 06`, `CV Lab 07`, `CV Lab Mid`, `CV Lab 09`, `Lab Assignment 02_CV Lab 10`, or `CV Lab 12`) and explore the respective code, notebooks, or documentation.
 
 ### 6. Run the Real-Time Quality Inspection Prototype (Lab 05 Bonus)
 ```bash
