@@ -6,7 +6,7 @@
 [![OpenCV](https://img.shields.io/badge/OpenCV-Computer%20Vision-5C3EE8.svg)](https://opencv.org/)
 [![Jupyter](https://img.shields.io/badge/Jupyter-Notebooks-F37626.svg)](https://jupyter.org/)
 
-A comprehensive collection of practical laboratory experiments, benchmarks, and assignments for **Introduction to Computer Vision (7th Semester)**. This repository explores classical image processing pipelines, spatial filtering, edge detection, mathematical morphology, deep Convolutional Neural Networks (CNNs) benchmarked on dermoscopic medical imaging datasets (ISIC and HAM10000), feature-descriptor-based industrial defect detection pipelines (HOG + Kernel SVM) with real-time web deployment, scale-invariant feature transform (SIFT) landmark recognition with RANSAC homography localization and open-set rejection, evolutionary feature selection using Genetic Algorithms (GA-HOG) for medical image classification (PneumoniaMNIST), a comparative study of classical gradient and keypoint feature representations (HOG vs. Dense SIFT with Linear SVM) alongside perturbation robustness stress testing on microscopic blood-cell images (BloodMNIST) for the Midterm Lab Examination, a region-aware bone fracture detection and localization framework using deep YOLO object detection on the FracAtlas musculoskeletal radiograph benchmark (CV Lab 09: FractureVision), an empirical benchmarking study of six fundamental machine learning regression algorithms across linear, ensemble, nearest-neighbor, and deep neural paradigms (Lab Assignment 02 / Lab 10), and an in-depth investigation of Convolutional Neural Network (CNN) layer mechanics, feature-map activation dynamics, manual vs. framework parameter audits, receptive field scaling, and gradient symmetry breaking (CV Lab 12).
+A comprehensive collection of practical laboratory experiments, benchmarks, and assignments for **Introduction to Computer Vision (7th Semester)**. This repository explores classical image processing pipelines, spatial filtering, edge detection, mathematical morphology, deep Convolutional Neural Networks (CNNs) benchmarked on dermoscopic medical imaging datasets (ISIC and HAM10000), feature-descriptor-based industrial defect detection pipelines (HOG + Kernel SVM) with real-time web deployment, scale-invariant feature transform (SIFT) landmark recognition with RANSAC homography localization and open-set rejection, evolutionary feature selection using Genetic Algorithms (GA-HOG) for medical image classification (PneumoniaMNIST), a comparative study of classical gradient and keypoint feature representations (HOG vs. Dense SIFT with Linear SVM) alongside perturbation robustness stress testing on microscopic blood-cell images (BloodMNIST) for the Midterm Lab Examination, a region-aware bone fracture detection and localization framework using deep YOLO object detection on the FracAtlas musculoskeletal radiograph benchmark (CV Lab 09: FractureVision), an empirical benchmarking study of six fundamental machine learning regression algorithms across linear, ensemble, nearest-neighbor, and deep neural paradigms (Lab Assignment 02 / Lab 10), an in-depth investigation of Convolutional Neural Network (CNN) layer mechanics, feature-map activation dynamics, manual vs. framework parameter audits, receptive field scaling, and gradient symmetry breaking (CV Lab 12), and an empirical and theoretical comparison of Vision Transformers (Mini-ViT) versus Convolutional Neural Networks (CNNs) on a 4-class CIFAR-10 subset under clean and patch-shuffled conditions (CV Lab 13).
 
 ---
 
@@ -25,6 +25,7 @@ A comprehensive collection of practical laboratory experiments, benchmarks, and 
   - [CV Lab 09: FractureVision - Region-Aware Bone Fracture Detection using YOLO](#cv-lab-09-fracturevision---region-aware-bone-fracture-detection-using-yolo)
   - [Lab Assignment 02 (Lab 10): Comparative Implementation of ML Regression Algorithms](#lab-assignment-02-lab-10-comparative-implementation-of-ml-regression-algorithms)
   - [CV Lab 12: CNN Visualization, Parameter Audit & Layer Mechanics](#cv-lab-12-cnn-visualization-parameter-audit--layer-mechanics)
+  - [CV Lab 13: Vision Transformer (ViT) vs. CNN](#cv-lab-13-vision-transformer-vit-vs-cnn)
 - [Key Empirical Results](#-key-empirical-results)
   - [Filter Benchmark Summary (Lab 02)](#filter-benchmark-summary-lab-02--test-set)
   - [Classifier Benchmark Summary (Lab 05)](#classifier-benchmark-summary-lab-05--industrial-defect-detection)
@@ -33,6 +34,7 @@ A comprehensive collection of practical laboratory experiments, benchmarks, and 
   - [HOG vs. SIFT Robustness Benchmark (CV Lab Mid)](#hog-vs-sift-robustness-benchmark-cv-lab-mid--bloodmnist)
   - [Regression Benchmark Summary (Lab Assignment 02 / Lab 10)](#regression-benchmark-summary-lab-assignment-02--lab-10)
   - [CNN Filter & Parameter Audit Summary (CV Lab 12)](#cnn-filter--parameter-audit-summary-cv-lab-12)
+  - [ViT vs. CNN Patch-Shuffling Benchmark (CV Lab 13)](#vit-vs-cnn-patch-shuffling-benchmark-cv-lab-13)
 - [Tech Stack & Dependencies](#-tech-stack--dependencies)
 - [Getting Started](#-getting-started)
 - [Author & Academic Info](#-author--academic-info)
@@ -107,6 +109,11 @@ Computer-Vision-Labs/
 ├── CV Lab 12/
 │   ├── CNN_Visualization_Lab.ipynb                   # End-to-end PyTorch filter pipelines, feature-map grids, parameter audits & symmetry tests
 │   └── CNN_Lab_Results.md                            # Quantitative metric tables, mathematical derivations, viva evidence & layer comparisons
+│
+├── CV Lab 13/
+│   ├── Lab13_ViT_vs_CNN.ipynb                        # PyTorch CNN vs. Mini-ViT training, patch-shuffling stress tests & attention checks
+│   ├── Lab13_Part1_Solution.md                       # Empirical results, patch-shuffling analysis, and observations
+│   └── Lab_Report.docx                               # Formal academic lab report documentation
 │
 ├── LICENSE                             # MIT License
 └── README.md                           # Repository documentation
@@ -282,6 +289,20 @@ Computer-Vision-Labs/
 
 ---
 
+### CV Lab 13: Vision Transformer (ViT) vs. CNN
+- **Objective:** Implement and train a standard Convolutional Neural Network (**Model A: CNN**) and a **Mini Vision Transformer (Model B: Mini-ViT)** from scratch on a small 4-class CIFAR-10 subset, comparing their inductive biases on clean test images and under spatial block-shuffling perturbations alongside manual self-attention and quadratic complexity verification.
+- **Dataset & Setup:** Balanced 4-class CIFAR-10 subset (*airplane, automobile, bird, cat*): 2,000 training images (500/class) and 500 test images (125/class), seeded (`random_seed = 13`), trained for 10 epochs with AdamW + OneCycleLR and fp16 mixed precision on Tesla T4 GPU.
+- **Architectures Compared:**
+  - **Model A (CNN — 101,444 params):** Three $3\times3$ Conv2D $\to$ ReLU $\to$ MaxPool ($2\times2$) stages (32, 64, 128 filters) followed by `Flatten` (2,048 features) $\to$ Linear classifier (4 classes).
+  - **Model B (Mini-ViT — 20,964 params):** Splits $32\times32$ images into non-overlapping $4\times4$ patches (64 tokens), linearly projected to $D = 32$ with a learnable `[CLS]` token and learnable positional embeddings ($65\times32$), processed through 2 pre-LayerNorm Transformer encoder blocks (2 attention heads, MLP hidden size 64).
+- **Patch-Shuffling Stress Test & Key Findings:**
+  - Each test image was divided into a $4\times4$ grid (16 blocks of $8\times8$ pixels) and randomly permuted per image.
+  - **Clean Test Set:** CNN outperformed Mini-ViT (**75.80%** vs. **67.20%**) due to built-in spatial locality and weight-sharing inductive biases on small data (2,000 images).
+  - **Patch-Shuffled Test Set:** CNN accuracy dropped sharply by **25.60 pp** (**75.80% $\to$ 50.20%**; $49.08 \pm 1.66\%$ across 10 random shuffles), whereas Mini-ViT dropped by only **2.40 pp** (**67.20% $\to$ 64.80%**; $64.80 \pm 0.69\%$), outperforming the CNN by **+14.60 pp** after shuffling. Because each $8\times8$ block preserves whole $4\times4$ patches, the small ViT behaved largely like a patch-content classifier rather than relying on global layout.
+  - **Self-Attention & Complexity Verification:** Verified manual $Q K^T / \sqrt{d_k}$ attention score traces, permutation sensitivity with `[CLS]`, and quadratic token scaling ($O(N^2)$: $4\times$ token increase from $32\times32$ to $64\times64$ yields $16\times$ patch-attention entries).
+
+---
+
 ## 📊 Key Empirical Results
 
 ### Filter Benchmark Summary (Lab 02 — Test Set)
@@ -370,6 +391,17 @@ Computer-Vision-Labs/
 | **Identical Initialization** | 0.693 | **1.000** | **Collapsed (Symmetry Trapped)** |
 | **Kaiming / He Random Initialization** | **0.651** | **-0.152** | **Diverse & Disentangled** |
 
+### ViT vs. CNN Patch-Shuffling Benchmark (CV Lab 13 — CIFAR-10 4-Class Subset)
+
+| Evaluation Metric / Experimental Condition | Model A (CNN) | Model B (Mini-ViT) |
+| :--- | :---: | :---: |
+| **Total Trainable Parameters** | 101,444 | **20,964** |
+| **Training Time (10 Epochs, T4 GPU)** | **1.6 s** | 2.5 s |
+| **Accuracy on Original Test Set (%)** | **75.80** | 67.20 |
+| **Accuracy on Patch-Shuffled Test Set (%)** | 50.20 | **64.80** |
+| **Accuracy Drop ($\Delta\%$)** | 25.60 | **2.40** |
+| **10-Shuffle Mean $\pm$ Std Accuracy (%)** | $49.08 \pm 1.66$ | **$64.80 \pm 0.69$** |
+
 ---
 
 ## 🛠️ Tech Stack & Dependencies
@@ -422,7 +454,7 @@ pip install torch torchvision opencv-python numpy pandas matplotlib seaborn scik
 ```bash
 jupyter notebook
 ```
-Navigate to any lab folder (`CV Lab 01`, `CV Lab 02`, `CV Lab 03`, `Lab Assignment 01_CV Lab 04`, `CV Lab 05`, `CV Lab 06`, `CV Lab 07`, `CV Lab Mid`, `CV Lab 09`, `Lab Assignment 02_CV Lab 10`, or `CV Lab 12`) and explore the respective code, notebooks, or documentation.
+Navigate to any lab folder (`CV Lab 01`, `CV Lab 02`, `CV Lab 03`, `Lab Assignment 01_CV Lab 04`, `CV Lab 05`, `CV Lab 06`, `CV Lab 07`, `CV Lab Mid`, `CV Lab 09`, `Lab Assignment 02_CV Lab 10`, `CV Lab 12`, or `CV Lab 13`) and explore the respective code, notebooks, or documentation.
 
 ### 6. Run the Real-Time Quality Inspection Prototype (Lab 05 Bonus)
 ```bash
