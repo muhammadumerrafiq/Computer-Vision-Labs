@@ -6,7 +6,7 @@
 [![OpenCV](https://img.shields.io/badge/OpenCV-Computer%20Vision-5C3EE8.svg)](https://opencv.org/)
 [![Jupyter](https://img.shields.io/badge/Jupyter-Notebooks-F37626.svg)](https://jupyter.org/)
 
-A comprehensive collection of practical laboratory experiments, benchmarks, and assignments for **Introduction to Computer Vision (7th Semester)**. This repository explores classical image processing pipelines, spatial filtering, edge detection, mathematical morphology, deep Convolutional Neural Networks (CNNs) benchmarked on dermoscopic medical imaging datasets (ISIC and HAM10000), feature-descriptor-based industrial defect detection pipelines (HOG + Kernel SVM) with real-time web deployment, scale-invariant feature transform (SIFT) landmark recognition with RANSAC homography localization and open-set rejection, evolutionary feature selection using Genetic Algorithms (GA-HOG) for medical image classification (PneumoniaMNIST), a comparative study of classical gradient and keypoint feature representations (HOG vs. Dense SIFT with Linear SVM) alongside perturbation robustness stress testing on microscopic blood-cell images (BloodMNIST) for the Midterm Lab Examination, a region-aware bone fracture detection and localization framework using deep YOLO object detection on the FracAtlas musculoskeletal radiograph benchmark (CV Lab 09: FractureVision), an empirical benchmarking study of six fundamental machine learning regression algorithms across linear, ensemble, nearest-neighbor, and deep neural paradigms (Lab Assignment 02 / Lab 10), an in-depth investigation of Convolutional Neural Network (CNN) layer mechanics, feature-map activation dynamics, manual vs. framework parameter audits, receptive field scaling, and gradient symmetry breaking (CV Lab 12), and an empirical and theoretical comparison of Vision Transformers (Mini-ViT) versus Convolutional Neural Networks (CNNs) on a 4-class CIFAR-10 subset under clean and patch-shuffled conditions (CV Lab 13).
+A comprehensive collection of practical laboratory experiments, benchmarks, and assignments for **Introduction to Computer Vision (7th Semester)**. This repository explores classical image processing pipelines, spatial filtering, edge detection, mathematical morphology, deep Convolutional Neural Networks (CNNs) benchmarked on dermoscopic medical imaging datasets (ISIC and HAM10000), feature-descriptor-based industrial defect detection pipelines (HOG + Kernel SVM) with real-time web deployment, scale-invariant feature transform (SIFT) landmark recognition with RANSAC homography localization and open-set rejection, evolutionary feature selection using Genetic Algorithms (GA-HOG) for medical image classification (PneumoniaMNIST), a comparative study of classical gradient and keypoint feature representations (HOG vs. Dense SIFT with Linear SVM) alongside perturbation robustness stress testing on microscopic blood-cell images (BloodMNIST) for the Midterm Lab Examination, a region-aware bone fracture detection and localization framework using deep YOLO object detection on the FracAtlas musculoskeletal radiograph benchmark (CV Lab 09: FractureVision), an empirical benchmarking study of six fundamental machine learning regression algorithms across linear, ensemble, nearest-neighbor, and deep neural paradigms (Lab Assignment 02 / Lab 10), an in-depth investigation of Convolutional Neural Network (CNN) layer mechanics, feature-map activation dynamics, manual vs. framework parameter audits, receptive field scaling, and gradient symmetry breaking (CV Lab 12), and an empirical and theoretical comparison of Vision Transformers (Mini-ViT) versus Convolutional Neural Networks (CNNs) on a 4-class CIFAR-10 subset under clean and patch-shuffled conditions (CV Lab 13), and a comprehensive multi-scale ulcer localization and detection benchmark under specular reflections comparing Classical ML (Sliding Window + HOG/LBP/Color + Linear SVM with Hard Negative Mining), Deep CNN (YOLOv8s + copy-paste augmentation), and Vision Transformer (RT-DETR-L) paradigms (CV Final Lab).
 
 ---
 
@@ -26,6 +26,7 @@ A comprehensive collection of practical laboratory experiments, benchmarks, and 
   - [Lab Assignment 02 (Lab 10): Comparative Implementation of ML Regression Algorithms](#lab-assignment-02-lab-10-comparative-implementation-of-ml-regression-algorithms)
   - [CV Lab 12: CNN Visualization, Parameter Audit & Layer Mechanics](#cv-lab-12-cnn-visualization-parameter-audit--layer-mechanics)
   - [CV Lab 13: Vision Transformer (ViT) vs. CNN](#cv-lab-13-vision-transformer-vit-vs-cnn)
+  - [CV Final Lab: Multi-Scale Ulcer Localization & Detection Under Specular Reflections](#cv-final-lab-multi-scale-ulcer-localization--detection-under-specular-reflections)
 - [Key Empirical Results](#-key-empirical-results)
   - [Filter Benchmark Summary (Lab 02)](#filter-benchmark-summary-lab-02--test-set)
   - [Classifier Benchmark Summary (Lab 05)](#classifier-benchmark-summary-lab-05--industrial-defect-detection)
@@ -35,6 +36,7 @@ A comprehensive collection of practical laboratory experiments, benchmarks, and 
   - [Regression Benchmark Summary (Lab Assignment 02 / Lab 10)](#regression-benchmark-summary-lab-assignment-02--lab-10)
   - [CNN Filter & Parameter Audit Summary (CV Lab 12)](#cnn-filter--parameter-audit-summary-cv-lab-12)
   - [ViT vs. CNN Patch-Shuffling Benchmark (CV Lab 13)](#vit-vs-cnn-patch-shuffling-benchmark-cv-lab-13)
+  - [Ulcer Detection Paradigm Benchmark (CV Final Lab)](#ulcer-detection-paradigm-benchmark-cv-final-lab)
 - [Tech Stack & Dependencies](#-tech-stack--dependencies)
 - [Getting Started](#-getting-started)
 - [Author & Academic Info](#-author--academic-info)
@@ -114,6 +116,11 @@ Computer-Vision-Labs/
 │   ├── Lab13_ViT_vs_CNN.ipynb                        # PyTorch CNN vs. Mini-ViT training, patch-shuffling stress tests & attention checks
 │   ├── Lab13_Part1_Solution.md                       # Empirical results, patch-shuffling analysis, and observations
 │   └── Lab_Report.docx                               # Formal academic lab report documentation
+│
+├── CV Final Lab/
+│   ├── Ulcer_Detection.ipynb                         # End-to-end Classical ML, YOLOv8s, and RT-DETR-L ulcer detection pipeline
+│   ├── Ulcer_Detection_Full_Report.md                # Stage-by-stage results, IoU/GIoU/NMS derivations, glare FP analysis & Q&A
+│   └── Lab_Report_Ulcer_Detection.docx               # Formal academic final lab assessment report
 │
 ├── LICENSE                             # MIT License
 └── README.md                           # Repository documentation
@@ -303,6 +310,17 @@ Computer-Vision-Labs/
 
 ---
 
+### CV Final Lab: Multi-Scale Ulcer Localization & Detection Under Specular Reflections
+- **Objective:** Design, benchmark, and critically evaluate three distinct object detection paradigms on multi-scale ulcer localization under challenging mucosal conditions: tiny lesions ($<32\times32$ px), specular glare reflections, and clustered/overlapping ulcers.
+- **Dataset & Evaluation Protocol:** Synthetic mucosal ulcer benchmark (demo mode, `seed = 42`, $512\times512$ images: 160 train / 40 val / 40 test with 126 test boxes, 29.4% small, 52.5% clustered images, and specular glare blobs). All paradigms are evaluated on the unseen test split using official `pycocotools` (`mAP@0.50`, `mAP@0.50:0.95`, `AP_small`, `AP_large`), glare-induced false positives ($\ge 5\%$ glare overlap), and batch-1 end-to-end FPS on Tesla T4 GPU (deep models) / CPU (classical).
+- **Three Detection Paradigms Compared:**
+  - **Stage 1 — Classical ML (Sliding Window + HOG/LBP/Color + Linear SVM):** $48\times48$ sliding window across an 8-scale image pyramid with 964-D descriptors (900 HOG + 40 LBP + 24 HSV/color histogram) and one round of Hard Negative Mining (HNM). HNM improved precision by $+68\%$ relative ($0.0343 \to 0.0578$) and cut FPs by $47\%$ ($3,042 \to 1,613$), but still produced $40.325$ FP/image (including 121 glare FPs).
+  - **Stage 2 — Deep CNN (`YOLOv8s` + Offline Copy-Paste Augmentation):** Trained 60 epochs with 200 copy-paste augmented images. Achieved **0.9491 mAP@0.50**, **0.6942 $\text{AP}_{\text{small}}$**, **0.9916 Precision**, **0.9365 Recall**, **0 glare FPs** (only 1 FP total across 40 images), and **71.46 FPS**, converging $2\times$ faster than RT-DETR (18 vs. 39 epochs to 90% peak).
+  - **Stage 3 — Vision Transformer (`RT-DETR-L`, NMS-Free):** Trained 60 epochs. Achieved the highest strict localization quality (**0.7266 mAP@0.50:0.95**, **0.8315 $\text{AP}_{\text{large}}$**, mean TP IoU **0.8974** vs. 0.8548 for YOLOv8s), though slower (**21.62 FPS**) with more false positives (62 total FPs, 4 glare FPs) and lower small-ulcer AP (0.6829).
+- **Stage 4 — Geometric Verification:** Hand-calculated **IoU**, **GIoU**, and greedy **NMS** ($\text{IoU} > 0.50$) verified via `torchvision` assertions on both synthetic boxes ($\text{IoU} = 0.6807$, $\text{GIoU} = 0.6641$) and clustered test detections (`test_0006.jpg`).
+
+---
+
 ## 📊 Key Empirical Results
 
 ### Filter Benchmark Summary (Lab 02 — Test Set)
@@ -402,6 +420,14 @@ Computer-Vision-Labs/
 | **Accuracy Drop ($\Delta\%$)** | 25.60 | **2.40** |
 | **10-Shuffle Mean $\pm$ Std Accuracy (%)** | $49.08 \pm 1.66$ | **$64.80 \pm 0.69$** |
 
+### Ulcer Detection Paradigm Benchmark (CV Final Lab — Synthetic Test Split)
+
+| Detector Paradigm | mAP@0.50 | mAP@0.50:0.95 | $\text{AP}_{\text{small}}$ | $\text{AP}_{\text{large}}$ | FP / Image | Speed (FPS) | Glare FP | Precision | Recall |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Classical ML (HOG/LBP/Color + SVM, HNM)** | 0.6629 | 0.2645 | 0.2500 | 0.3133 | 40.325 | 0.49 | 121 | 0.0578 | 0.7857 |
+| **Deep CNN (`YOLOv8s` + Copy-Paste)** | **0.9491** | 0.7007 | **0.6942** | 0.7475 | **0.025** | **71.46** | **0** | **0.9916** | **0.9365** |
+| **Vision Transformer (`RT-DETR-L`)** | 0.8891 | **0.7266** | 0.6829 | **0.8315** | 1.550 | 21.62 | 4 | 0.6457 | 0.8968 |
+
 ---
 
 ## 🛠️ Tech Stack & Dependencies
@@ -454,7 +480,7 @@ pip install torch torchvision opencv-python numpy pandas matplotlib seaborn scik
 ```bash
 jupyter notebook
 ```
-Navigate to any lab folder (`CV Lab 01`, `CV Lab 02`, `CV Lab 03`, `Lab Assignment 01_CV Lab 04`, `CV Lab 05`, `CV Lab 06`, `CV Lab 07`, `CV Lab Mid`, `CV Lab 09`, `Lab Assignment 02_CV Lab 10`, `CV Lab 12`, or `CV Lab 13`) and explore the respective code, notebooks, or documentation.
+Navigate to any lab folder (`CV Lab 01`, `CV Lab 02`, `CV Lab 03`, `Lab Assignment 01_CV Lab 04`, `CV Lab 05`, `CV Lab 06`, `CV Lab 07`, `CV Lab Mid`, `CV Lab 09`, `Lab Assignment 02_CV Lab 10`, `CV Lab 12`, `CV Lab 13`, or `CV Final Lab`) and explore the respective code, notebooks, or documentation.
 
 ### 6. Run the Real-Time Quality Inspection Prototype (Lab 05 Bonus)
 ```bash
